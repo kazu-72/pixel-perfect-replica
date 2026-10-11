@@ -15,6 +15,8 @@ export class SoundMeter {
 
   async start(onLevel: (dbfs: number) => void) {
     if (!isMicSupported()) throw toErr("unsupported");
+    // Create/resume the audio context while still inside the user's tap (required on iOS).
+    const ctx = await getAudioContext();
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
@@ -25,7 +27,6 @@ export class SoundMeter {
       if (name === "NotFoundError") throw toErr("no-device");
       throw toErr("unknown");
     }
-    const ctx = await getAudioContext();
     this.source = ctx.createMediaStreamSource(this.stream);
     this.analyser = ctx.createAnalyser();
     this.analyser.fftSize = 2048;
