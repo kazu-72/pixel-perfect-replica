@@ -5,7 +5,7 @@ export interface Settings {
   defaultDuration: 15 | 30 | 60;
   keepHistory: boolean;
 }
-export const DEFAULT_SETTINGS: Settings = { volume: 0.5, defaultDuration: 30, keepHistory: true };
+export const DEFAULT_SETTINGS: Settings = { volume: 0.8, defaultDuration: 30, keepHistory: true };
 
 export interface HistoryEntry {
   id: string;
