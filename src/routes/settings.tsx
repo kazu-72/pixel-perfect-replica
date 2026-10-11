@@ -27,7 +27,7 @@ function SettingsPage() {
             <span className="font-semibold">Tone level</span>
             <span className="tabular-nums text-muted-foreground">{Math.round(s.volume * 100)}%</span>
           </div>
-          <Slider aria-label="Tone level" min={5} max={100} step={5} value={[s.volume * 100]} onValueChange={([v]) => update({ volume: v / 100 })} />
+          <Slider aria-label="Tone level" min={5} max={100} step={5} value={[s.volume * 100]} onValueChange={([v]) => update({ volume: (v ?? 50) / 100 })} />
           <p className="text-xs text-muted-foreground">Sets the in-app level. Your device volume buttons still control the final loudness.</p>
         </Panel>
         <Panel className="space-y-3">

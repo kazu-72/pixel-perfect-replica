@@ -69,7 +69,7 @@ function ToneGen() {
           <div className="font-display text-6xl font-semibold tabular-nums text-primary">{hz.toLocaleString()}</div>
           <div className="text-sm text-muted-foreground">Hz</div>
         </div>
-        <Slider aria-label="Frequency" min={0} max={1000} step={1} value={[fromHz(hz)]} onValueChange={([v]) => changeHz(toHz(v))} />
+        <Slider aria-label="Frequency" min={0} max={1000} step={1} value={[fromHz(hz)]} onValueChange={([v]) => changeHz(toHz(v ?? 0))} />
         <div className="flex flex-wrap justify-center gap-2">
           {PRESETS.map((p) => (
             <button key={p} onClick={() => changeHz(p)} className="min-h-10 rounded-full border border-border px-4 text-sm text-muted-foreground active:bg-secondary">
