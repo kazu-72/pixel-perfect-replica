@@ -9,6 +9,8 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // Accept "/tools/" as well as "/tools" so prerendered folder pages (tools/index.html) load without redirects.
+    trailingSlash: "preserve",
     defaultPreloadStaleTime: 0,
   });
 
