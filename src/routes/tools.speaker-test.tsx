@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Notice, Panel, PrimaryButton, Screen, ScreenHeader } from "@/components/cw/ui";
 import { TonePlayer } from "@/lib/audio/tone";
+import { onAudioInterrupted } from "@/lib/audio/context";
 import { logSession, useSettings } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +33,14 @@ function SpeakerTest() {
 
   useEffect(() => {
     const p = player.current;
+    const off = onAudioInterrupted(() => {
+      if (!p.playing) return;
+      clearTimeout(timer.current);
+      p.stop();
+      setActive(null);
+    });
     return () => {
+      off();
       clearTimeout(timer.current);
       p.stop();
     };

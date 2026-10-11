@@ -6,7 +6,7 @@ import { EjectButton } from "@/components/cw/EjectButton";
 import { Notice, PrimaryButton, Screen, Segmented } from "@/components/cw/ui";
 import { useCountdown } from "@/hooks/use-countdown";
 import { TonePlayer, EJECT_FREQUENCY_HZ } from "@/lib/audio/tone";
-import { isAudioSupported } from "@/lib/audio/context";
+import { isAudioSupported, onAudioInterrupted } from "@/lib/audio/context";
 import { logSession, useSettings } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
@@ -28,6 +28,7 @@ function Home() {
   const [duration, setDuration] = useState<15 | 30 | 60>(30);
   const [error, setError] = useState<string | null>(null);
   const [supported, setSupported] = useState(true);
+  const [sysMsg, setSysMsg] = useState<string | null>(null);
   const player = useRef(new TonePlayer());
 
   useEffect(() => setDuration(settings.defaultDuration), [settings.defaultDuration]);
@@ -52,7 +53,15 @@ function Home() {
       }
     };
     document.addEventListener("visibilitychange", onHide);
+    // A call, Siri, alarm or headphone change pauses the session; the user resumes manually.
+    const offInterrupt = onAudioInterrupted(() => {
+      if (!p.playing) return;
+      p.stop();
+      cd.pause();
+      setSysMsg("Paused by the system (call, alarm or audio output change). Tap Resume to continue.");
+    });
     return () => {
+      offInterrupt();
       document.removeEventListener("visibilitychange", onHide);
       p.stop();
       if (live.current.busy) {
@@ -64,6 +73,7 @@ function Home() {
 
   const play = async () => {
     setError(null);
+    setSysMsg(null);
     try {
       await player.current.start({ frequency: EJECT_FREQUENCY_HZ, volume: settings.volume });
       return true;
@@ -102,6 +112,7 @@ function Home() {
 
       {!supported && <Notice tone="error">Audio playback isn't supported in this browser.</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
+      {sysMsg && <Notice>{sysMsg}</Notice>}
 
       <EjectButton state={cd.state} remainingMs={cd.remainingMs} totalMs={duration * 1000} onPress={press} />
 
