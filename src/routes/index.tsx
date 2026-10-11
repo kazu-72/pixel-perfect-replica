@@ -38,6 +38,10 @@ function Home() {
     logSession({ tool: "Water Eject", seconds: duration, outcome: "completed", detail: `${EJECT_FREQUENCY_HZ} Hz tone` });
   });
 
+  // Track an unfinished session so leaving the screen can record it as stopped.
+  const live = useRef({ busy: false, elapsedMs: 0 });
+  live.current = { busy: cd.state === "running" || cd.state === "paused", elapsedMs: cd.elapsedMs };
+
   // Stop sound when leaving the screen or backgrounding the app.
   useEffect(() => {
     const p = player.current;
@@ -51,6 +55,9 @@ function Home() {
     return () => {
       document.removeEventListener("visibilitychange", onHide);
       p.stop();
+      if (live.current.busy) {
+        logSession({ tool: "Water Eject", seconds: Math.round(live.current.elapsedMs / 1000), outcome: "stopped", detail: `${EJECT_FREQUENCY_HZ} Hz tone` });
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
