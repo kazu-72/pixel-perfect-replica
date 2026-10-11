@@ -7,6 +7,12 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  // Outside Lovable (e.g. Codemagic) nitro would default to .output/public. Pin the same
+  // dist/ layout Lovable uses so Capacitor's webDir (dist/client) exists in every environment.
+  // Inside Lovable these values are overridden with identical ones, so the website build is unchanged.
+  nitro: {
+    output: { dir: "dist", serverDir: "dist/server", publicDir: "dist/client" },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
