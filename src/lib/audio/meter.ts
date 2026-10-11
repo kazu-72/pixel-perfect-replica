@@ -35,7 +35,7 @@ export class SoundMeter {
       if (!this.analyser) return;
       this.analyser.getFloatTimeDomainData(buf);
       let sum = 0;
-      for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      for (let i = 0; i < buf.length; i++) { const s = buf[i] ?? 0; sum += s * s; }
       const rms = Math.sqrt(sum / buf.length);
       onLevel(Math.max(-100, 20 * Math.log10(rms || 1e-10)));
       this.raf = requestAnimationFrame(tick);
