@@ -11,3 +11,5 @@
 
 - Audio logic lives in src/lib/audio/* (no React) so a native iOS/Capacitor bridge can replace it later.
 - App data (settings, history) is device-local via src/lib/store.ts; no backend needed for this utility.
+- Every screen is prerendered to static HTML (vite.config.ts `pages`); add each new route there so the Capacitor iOS build includes it.
+- Fonts are bundled via @fontsource (no network fonts) so the native app works offline.
