@@ -11,5 +11,16 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    // Prerender every screen to static HTML so the build can be packaged with Capacitor.
+    pages: [
+      { path: "/" },
+      { path: "/tools" },
+      { path: "/tools/speaker-test" },
+      { path: "/tools/tone" },
+      { path: "/tools/meter" },
+      { path: "/history" },
+      { path: "/settings" },
+    ],
+    prerender: { enabled: true, autoStaticPathsDiscovery: false },
   },
 });
