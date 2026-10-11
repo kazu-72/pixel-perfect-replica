@@ -1,4 +1,4 @@
-import { getAudioContext } from "./context";
+import { getAudioContext, setAudioSessionType } from "./context";
 
 export type MeterError = "unsupported" | "denied" | "no-device" | "unknown";
 
@@ -17,11 +17,13 @@ export class SoundMeter {
     if (!isMicSupported()) throw toErr("unsupported");
     // Create/resume the audio context while still inside the user's tap (required on iOS).
     const ctx = await getAudioContext();
+    setAudioSessionType("play-and-record");
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
     } catch (e) {
+      setAudioSessionType("playback");
       const name = (e as DOMException)?.name;
       if (name === "NotAllowedError" || name === "SecurityError") throw toErr("denied");
       if (name === "NotFoundError") throw toErr("no-device");
@@ -52,6 +54,7 @@ export class SoundMeter {
     this.stream = null;
     this.source = null;
     this.analyser = null;
+    setAudioSessionType("playback");
   }
 }
 

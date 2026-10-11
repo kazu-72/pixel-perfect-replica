@@ -4,6 +4,7 @@ import { Play, Square } from "lucide-react";
 import { Notice, Panel, PrimaryButton, Screen, ScreenHeader, Segmented } from "@/components/cw/ui";
 import { Slider } from "@/components/ui/slider";
 import { TonePlayer, type Waveform } from "@/lib/audio/tone";
+import { onAudioInterrupted } from "@/lib/audio/context";
 import { logSession, useSettings } from "@/lib/store";
 
 export const Route = createFileRoute("/tools/tone")({
@@ -35,7 +36,16 @@ function ToneGen() {
 
   useEffect(() => {
     const p = player.current;
-    return () => p.stop();
+    const off = onAudioInterrupted(() => {
+      if (!p.playing) return;
+      p.stop();
+      setPlaying(false);
+      setError("Stopped by the system (call, alarm or audio output change).");
+    });
+    return () => {
+      off();
+      p.stop();
+    };
   }, []);
 
   const toggle = async () => {
