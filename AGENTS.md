@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Audio logic lives in src/lib/audio/* (no React) so a native iOS/Capacitor bridge can replace it later.
+- App data (settings, history) is device-local via src/lib/store.ts; no backend needed for this utility.

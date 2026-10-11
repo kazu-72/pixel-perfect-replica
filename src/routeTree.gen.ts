@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as HistoryRouteImport } from './routes/history'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ToolsIndexRouteImport } from './routes/tools.index'
+import { Route as ToolsMeterRouteImport } from './routes/tools.meter'
+import { Route as ToolsSpeakerTestRouteImport } from './routes/tools.speaker-test'
+import { Route as ToolsToneRouteImport } from './routes/tools.tone'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HistoryRoute = HistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsIndexRoute = ToolsIndexRouteImport.update({
+  id: '/tools/',
+  path: '/tools/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsMeterRoute = ToolsMeterRouteImport.update({
+  id: '/tools/meter',
+  path: '/tools/meter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsSpeakerTestRoute = ToolsSpeakerTestRouteImport.update({
+  id: '/tools/speaker-test',
+  path: '/tools/speaker-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsToneRoute = ToolsToneRouteImport.update({
+  id: '/tools/tone',
+  path: '/tools/tone',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/history': typeof HistoryRoute
+  '/settings': typeof SettingsRoute
+  '/tools/meter': typeof ToolsMeterRoute
+  '/tools/speaker-test': typeof ToolsSpeakerTestRoute
+  '/tools/tone': typeof ToolsToneRoute
+  '/tools/': typeof ToolsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/history': typeof HistoryRoute
+  '/settings': typeof SettingsRoute
+  '/tools/meter': typeof ToolsMeterRoute
+  '/tools/speaker-test': typeof ToolsSpeakerTestRoute
+  '/tools/tone': typeof ToolsToneRoute
+  '/tools': typeof ToolsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/history': typeof HistoryRoute
+  '/settings': typeof SettingsRoute
+  '/tools/meter': typeof ToolsMeterRoute
+  '/tools/speaker-test': typeof ToolsSpeakerTestRoute
+  '/tools/tone': typeof ToolsToneRoute
+  '/tools/': typeof ToolsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/history'
+    | '/settings'
+    | '/tools/meter'
+    | '/tools/speaker-test'
+    | '/tools/tone'
+    | '/tools/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/history'
+    | '/settings'
+    | '/tools/meter'
+    | '/tools/speaker-test'
+    | '/tools/tone'
+    | '/tools'
+  id:
+    | '__root__'
+    | '/'
+    | '/history'
+    | '/settings'
+    | '/tools/meter'
+    | '/tools/speaker-test'
+    | '/tools/tone'
+    | '/tools/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HistoryRoute: typeof HistoryRoute
+  SettingsRoute: typeof SettingsRoute
+  ToolsMeterRoute: typeof ToolsMeterRoute
+  ToolsSpeakerTestRoute: typeof ToolsSpeakerTestRoute
+  ToolsToneRoute: typeof ToolsToneRoute
+  ToolsIndexRoute: typeof ToolsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/history': {
+      id: '/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/': {
+      id: '/tools/'
+      path: '/tools'
+      fullPath: '/tools/'
+      preLoaderRoute: typeof ToolsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/meter': {
+      id: '/tools/meter'
+      path: '/tools/meter'
+      fullPath: '/tools/meter'
+      preLoaderRoute: typeof ToolsMeterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/speaker-test': {
+      id: '/tools/speaker-test'
+      path: '/tools/speaker-test'
+      fullPath: '/tools/speaker-test'
+      preLoaderRoute: typeof ToolsSpeakerTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/tone': {
+      id: '/tools/tone'
+      path: '/tools/tone'
+      fullPath: '/tools/tone'
+      preLoaderRoute: typeof ToolsToneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HistoryRoute: HistoryRoute,
+  SettingsRoute: SettingsRoute,
+  ToolsMeterRoute: ToolsMeterRoute,
+  ToolsSpeakerTestRoute: ToolsSpeakerTestRoute,
+  ToolsToneRoute: ToolsToneRoute,
+  ToolsIndexRoute: ToolsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
