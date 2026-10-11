@@ -14,3 +14,4 @@
 - Every screen is prerendered to static HTML (vite.config.ts `pages`); add each new route there so the Capacitor iOS build includes it.
 - Fonts are bundled via @fontsource (no network fonts) so the native app works offline.
 - Native iOS project lives in ios/ (Capacitor 8, SPM). Audio session (.playback) is set once in AppDelegate.swift; interruptions are handled in the web layer via onAudioInterrupted in src/lib/audio/context.ts.
+- CI: codemagic.yaml builds an unsigned Debug iOS app manually (bun.lock install, cap:sync, SPM resolve); the shared App scheme is committed so xcodebuild finds it.
