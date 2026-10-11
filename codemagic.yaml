@@ -43,3 +43,72 @@ workflows:
       - build/DerivedData/Build/Products/Debug-iphoneos/App.app
       - build/xcodebuild.log
       - /tmp/xcodebuild_logs/*.log
+
+  # Unsigned IPA for build verification. NOT installable as-is: iOS installs only signed apps.
+  # `xcodebuild -exportArchive` requires a signing identity, so with no Apple credentials the
+  # supported path is: xcodebuild archive (Release, device) -> standard Payload/App.app layout.
+  # A sideloading tool must re-sign it with the user's own Apple ID before it can install.
+  ios-unsigned-ipa:
+    name: iOS unsigned IPA (verification only)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      xcode: 26.4
+      node: 22
+    scripts:
+      - name: Install Bun 1.3.3
+        script: |
+          curl -fsSL https://bun.sh/install | bash -s "bun-v1.3.3"
+          echo "PATH=$HOME/.bun/bin:$PATH" >> $CM_ENV
+      - name: Verify tool versions
+        script: |
+          test "$(bun --version)" = "1.3.3"
+          node --version
+          xcodebuild -version
+      - name: Install JavaScript dependencies (from bun.lock)
+        script: bun install --frozen-lockfile
+      - name: Build web app and sync into iOS
+        script: npm run cap:sync
+      - name: Resolve Swift packages
+        script: xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App
+      - name: Archive unsigned Release build
+        script: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath build/Clearwater.xcarchive \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tee build/xcodebuild-archive.log
+      - name: Package Payload/App.app into IPA
+        script: |
+          set -e
+          APP="build/Clearwater.xcarchive/Products/Applications/App.app"
+          test -d "$APP"
+          rm -rf build/ipa && mkdir -p build/ipa/Payload
+          ditto "$APP" build/ipa/Payload/App.app
+          # ditto -c -k keeps symlinks and permissions; no parent folder inside the zip.
+          (cd build/ipa && ditto -c -k --sequesterRsrc --keepParent Payload ../Clearwater-unsigned.ipa)
+      - name: Inspect IPA
+        script: |
+          set -e
+          IPA=build/Clearwater-unsigned.ipa
+          unzip -l "$IPA" | head -40
+          unzip -l "$IPA" | grep -q " Payload/App.app/Info.plist$"
+          unzip -l "$IPA" | grep -q " Payload/App.app/App$"
+          unzip -l "$IPA" | grep -q " Payload/App.app/public/index.html$"
+          rm -rf /tmp/ipacheck && mkdir /tmp/ipacheck && unzip -q "$IPA" -d /tmp/ipacheck
+          P=/tmp/ipacheck/Payload/App.app
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$P/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$P/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :DTPlatformName" "$P/Info.plist" | grep -qx iphoneos
+          lipo -info "$P/App" | grep -q arm64
+          codesign -dv "$P" 2>&1 || echo "Not code-signed (expected for this workflow)."
+    artifacts:
+      - build/Clearwater-unsigned.ipa
+      - build/xcodebuild-archive.log
+      - /tmp/xcodebuild_logs/*.log
